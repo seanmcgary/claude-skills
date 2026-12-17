@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Epic</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Field-manual reference: sticky contents rail, one reading column, cards and tables at content width.
+   Blue = ours to build, orange = selection and attention, green = done. */
+:root{--bg:#EDF0F3;--paper:#F7F9FA;--panel:#FFFFFF;--fg:#16212C;--fg-2:#33414F;--muted:#5B6977;--line:#C3CCD6;--rule:#D9E0E6;--acc:#1C5DC0;--acc-soft:#E2ECFA;--offer:#B4441A;--offer-soft:#FAE8DF;--topic:#F1EAD6;--topic-line:#A88A45;--ok:#2B7A4C;--ok-soft:#E1F1E7;--violet:#6B4FB3;--violet-soft:#ECE6F8;--code-bg:#E5EAEF;
+ --display:"Archivo","Helvetica Neue",Arial,sans-serif;--sans:"IBM Plex Sans",-apple-system,"Segoe UI",Roboto,sans-serif;--mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0C1217;--paper:#111921;--panel:#17212A;--fg:#DBE3EB;--fg-2:#B3BFCA;--muted:#8A97A4;--line:#2D3A46;--rule:#222E38;--acc:#7DB0FF;--acc-soft:#15294A;--offer:#FF9A6C;--offer-soft:#3A2016;--topic:#2A2517;--topic-line:#B49A5C;--ok:#6FCB93;--ok-soft:#153020;--violet:#B49CF0;--violet-soft:#261F3D;--code-bg:#1B2630;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0C1217;--paper:#111921;--panel:#17212A;--fg:#DBE3EB;--fg-2:#B3BFCA;--muted:#8A97A4;--line:#2D3A46;--rule:#222E38;--acc:#7DB0FF;--acc-soft:#15294A;--offer:#FF9A6C;--offer-soft:#3A2016;--topic:#2A2517;--topic-line:#B49A5C;--ok:#6FCB93;--ok-soft:#153020;--violet:#B49CF0;--violet-soft:#261F3D;--code-bg:#1B2630;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--fg);font:400 16px/1.62 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:var(--acc);text-underline-offset:2px}
+a:focus-visible,summary:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:3px}
+code{font-family:var(--mono);font-size:.86em;background:var(--code-bg);padding:.08em .36em;border-radius:4px;overflow-wrap:anywhere}
+strong,b{font-weight:600}
+
+.shell{display:grid;grid-template-columns:236px minmax(0,1fr);gap:48px;max-width:1360px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:40px 96px}
+.rail{position:sticky;top:24px;align-self:start;max-height:calc(100vh - 48px);overflow-y:auto;padding-right:4px}
+.rail .brand{font:800 15px/1.2 var(--display);font-stretch:118%;letter-spacing:.02em;text-transform:uppercase;margin-bottom:4px}
+.rail .brand-sub{font-size:12.5px;color:var(--muted);margin-bottom:20px}
+.rail ol{list-style:none;margin:0;padding:0;display:grid;gap:1px;counter-reset:toc}
+.rail li{counter-increment:toc}
+.rail a{display:grid;grid-template-columns:26px 1fr;padding:5px 8px;border-radius:6px;color:var(--fg-2);text-decoration:none;font-size:13.5px;line-height:1.35}
+.rail a::before{content:counter(toc,decimal-leading-zero);font:500 11px/1.8 var(--mono);color:var(--muted)}
+.rail a:hover{background:var(--panel);color:var(--fg)}
+.rail a.on{background:var(--acc-soft);color:var(--fg)}
+.rail a.on::before{color:var(--acc)}
+.rail .rail-h{font:600 11px/1.3 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin:22px 8px 6px}
+.rail ol.iss a::before{content:attr(data-n)}
+.mobile-toc{display:none}
+
+main{min-width:0}
+.hero{padding-bottom:36px;border-bottom:1px solid var(--rule);margin-bottom:8px}
+.eyebrow{font:500 12px/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin-bottom:14px}
+h1{font:800 clamp(38px,6vw,64px)/.98 var(--display);font-stretch:122%;letter-spacing:-.01em;margin:0 0 18px;text-wrap:balance}
+.lede{font-size:19px;line-height:1.55;color:var(--fg-2);max-width:64ch;margin:0 0 26px}
+.spec{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);border-radius:10px;background:var(--panel);overflow:hidden;margin:0}
+.spec div{padding:12px 16px;border-right:1px solid var(--rule);min-width:0}
+.spec div:last-child{border-right:0}
+.spec dt{font:500 11px/1.2 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.spec dd{margin:0;font:600 22px/1.2 var(--display);font-stretch:110%;color:var(--fg)}
+.spec dd small{display:block;font:400 12.5px/1.4 var(--sans);color:var(--muted);margin-top:4px}
+.provenance{margin-top:18px;font-size:13.5px;color:var(--muted);max-width:84ch}
+
+section{padding-top:56px;scroll-margin-top:16px}
+.sec-head{display:grid;grid-template-columns:auto 1fr auto;column-gap:16px;align-items:baseline;margin-bottom:18px;border-top:2px solid var(--fg);padding-top:14px}
+.sec-num{font:500 13px/1 var(--mono);color:var(--acc)}
+h2{font:750 clamp(26px,3.4vw,36px)/1.08 var(--display);font-stretch:112%;margin:0;text-wrap:balance}
+.sec-head p{grid-column:2 / 4;margin:8px 0 0;color:var(--muted);font-size:15.5px;max-width:70ch}
+.sec-head .btns{grid-column:3;grid-row:1}
+
+figure{margin:22px 0 18px}
+.fig{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;overflow-x:auto}
+figcaption{font-size:13px;color:var(--muted);margin-top:8px;max-width:90ch}
+figcaption b{color:var(--fg-2)}
+
+/* sequence diagram, in the shared svg vocabulary */
+#g{display:block;min-width:760px;width:100%;height:auto}
+#g .n{cursor:pointer}
+#g .n rect{fill:var(--acc-soft);stroke:var(--acc);stroke-width:1.4}
+#g .n.f rect{fill:var(--paper);stroke:var(--line);stroke-width:1.1}
+#g .n.o rect{fill:var(--panel);stroke:var(--line);stroke-width:1.1}
+#g .n.opt rect{fill:var(--paper);stroke:var(--muted);stroke-dasharray:5 4}
+#g .n text{fill:var(--fg);font:600 12.5px var(--sans)}
+#g .n .id{fill:var(--acc);font:600 11px var(--mono);letter-spacing:.06em;text-transform:uppercase}
+#g .n.f .id,#g .n.o .id,#g .n.opt .id{fill:var(--muted)}
+#g .n.f .id{text-transform:none;letter-spacing:0}
+#g .n.solo rect{fill:var(--topic);stroke:var(--topic-line);stroke-width:1.3}
+#g .n.fnd rect{fill:var(--paper);stroke:var(--line);stroke-width:1.1}
+#g .n.fnd .id{fill:var(--muted)}
+#g .n.solo .id{fill:var(--topic-line)}
+#g .n .est{fill:var(--fg-2);font:400 11px var(--mono)}
+#g .n.gate rect{fill:var(--topic);stroke:var(--topic-line);stroke-width:1.3}
+#g .n.gate text{fill:var(--fg);font:600 12.5px var(--sans)}
+#g .lane{fill:var(--acc);font:600 11px var(--mono);letter-spacing:.06em;text-transform:uppercase}
+#g .n:focus{outline:none}
+#g .n:focus-visible rect{stroke:var(--acc);stroke-width:2.6}
+#g .e{fill:none;stroke:var(--fg-2);stroke-width:1.4;opacity:.6}
+#g .ah{fill:var(--fg-2)}
+#g.sel .n:not(.on){opacity:.25}
+#g.sel .e{opacity:.08}
+#g.sel .e.on{opacity:1;stroke:var(--offer);stroke-width:2}
+#g.sel .n.me rect{fill:var(--offer-soft);stroke:var(--offer);stroke-width:2}
+.panel{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 24px;align-items:start;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 18px;max-width:96ch}
+.panel h3{font:700 18px/1.25 var(--display);font-stretch:106%;margin:0 0 4px}
+.panel p{margin:4px 0;color:var(--fg-2);font-size:15px}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0 0}
+.row>span{font:600 11px/1.5 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-right:4px}
+.chip{display:inline-block;font:500 12.5px/1 var(--mono);padding:5px 8px;border:1px solid var(--acc);border-radius:4px;background:var(--acc-soft);color:var(--fg);text-decoration:none;white-space:nowrap}
+.chip:hover{border-color:var(--offer);background:var(--offer-soft)}
+.chip.g{border-color:var(--line);background:var(--paper);color:var(--fg-2)}
+
+button{font:500 13px var(--sans);color:var(--fg-2);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 11px;min-height:32px;cursor:pointer;white-space:nowrap}
+button:hover{border-color:var(--acc);color:var(--fg)}
+button.done{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+
+/* package map */
+.tbl{overflow-x:auto;margin:14px 0 22px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{text-align:left;font:600 11.5px/1.3 var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--muted);background:var(--paper);padding:10px 8px;border-bottom:1px solid var(--line)}
+td{padding:9px 8px;border-bottom:1px solid var(--rule);vertical-align:top;color:var(--fg-2);text-align:left}
+tbody tr:last-child td{border-bottom:0}
+td:first-child,th:first-child{padding-left:14px}
+td:last-child,th:last-child{padding-right:14px}
+.md .tbl{margin:10px 0}
+#mx{min-width:860px}
+#mx th{white-space:nowrap}
+#mx th,#mx td{text-align:center}
+#mx td:first-child,#mx th:first-child{text-align:left;white-space:nowrap}
+#mx td:first-child a{color:var(--fg);font-weight:600;text-decoration:none}
+#mx td:first-child a:hover{color:var(--acc)}
+#mx td:last-child,#mx th:last-child{text-align:left;min-width:220px;font-size:13.5px}
+.d{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--fg-2);opacity:.55;vertical-align:middle}
+.d.f{background:var(--acc);opacity:1;box-shadow:0 0 0 3px var(--acc-soft)}
+tfoot td{font:500 11px/1.2 var(--mono);color:var(--muted);border:0;border-top:1px solid var(--rule);padding-top:8px;background:var(--paper)}
+tfoot .sv{writing-mode:vertical-rl;transform:rotate(180deg);text-align:left;height:120px}
+.legend{display:flex;flex-wrap:wrap;gap:10px 18px;margin:10px 0 4px;font-size:13px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+
+/* issue cards */
+.cards{display:grid;gap:14px;max-width:96ch;margin:14px 0 24px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px 18px;min-width:0;scroll-margin-top:16px}
+.card:target{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-soft)}
+.card.opt{border-style:dashed}
+.card>header{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px;padding-bottom:12px;border-bottom:1px solid var(--rule);margin-bottom:4px}
+.card>header .btns{margin-left:auto}
+.card-id{font:600 13px/1 var(--mono);color:var(--acc)}
+.card.opt .card-id,.card.solo .card-id{color:var(--muted)}
+.card-name{font:700 18px/1.25 var(--display);font-stretch:106%;margin:0;flex:1 1 100%;order:1;overflow-wrap:anywhere}
+.card>header .btns{order:2}
+.card-loc{font:500 12.5px/1.4 var(--mono);color:var(--muted);text-decoration:none}
+a.card-loc:hover{color:var(--acc)}
+.st{display:inline-block;font:600 10.5px/1 var(--mono);letter-spacing:.05em;text-transform:uppercase;padding:4px 6px;border-radius:4px;border:1px solid;white-space:nowrap}
+.st.design{color:var(--acc);border-color:var(--acc);background:var(--acc-soft)}
+.st.const{color:var(--muted);border-color:var(--line);background:var(--paper)}
+.st.new{color:var(--violet);border-color:var(--violet);background:var(--violet-soft)}
+.st.soak{color:var(--offer);border-color:var(--offer);background:var(--offer-soft)}
+.note{border-left:3px solid var(--offer);background:var(--offer-soft);padding:12px 16px;border-radius:0 8px 8px 0;margin:0 0 20px;font-size:14.5px;color:var(--fg-2)}
+.note .tag{display:inline-block;font:600 10.5px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:4px 7px;border-radius:4px;background:var(--offer);color:var(--panel)}
+.note ul{margin:8px 0 0;padding-left:20px}
+.st.conf{color:var(--ok);border-color:var(--ok);background:var(--ok-soft)}
+
+.md{max-width:80ch;font-size:15px}
+.md p,.md li{color:var(--fg-2)}
+.md p{margin:10px 0}
+.md h3{font:600 12px/1.3 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin:24px 0 8px;padding-top:12px;border-top:1px solid var(--rule)}
+.md h4{font:700 16.5px/1.25 var(--display);font-stretch:106%;color:var(--fg);margin:18px 0 4px}
+.md ul{margin:0 0 12px;padding-left:22px}
+.md li{margin-bottom:5px}
+.md ul.cbx{list-style:none;padding-left:0}
+.md ul.cbx li{position:relative;padding-left:26px}
+.md pre{font:400 12.5px/1.6 var(--mono);background:var(--code-bg);border-radius:8px;padding:12px 14px;overflow-x:auto;margin:10px 0}
+.md pre code{background:none;padding:0}
+.md ol{margin:0 0 12px;padding-left:22px}
+.md ul.cbx li::before{content:"";position:absolute;left:2px;top:.32em;width:13px;height:13px;border:1.5px solid var(--muted);border-radius:3px;background:var(--paper)}
+.epic-title{font:700 20px/1.25 var(--display);font-stretch:106%;margin:0}
+
+footer{margin-top:64px;padding-top:18px;border-top:1px solid var(--rule);font-size:13px;color:var(--muted)}
+
+@media (max-width:1080px){.shell{grid-template-columns:minmax(0,1fr);gap:0;padding-block:24px 72px}.rail{display:none}
+ .mobile-toc{display:block;margin:0 0 24px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+ .mobile-toc summary{cursor:pointer;font:600 14px var(--sans)}.mobile-toc ol{margin:10px 0 4px;padding-left:22px;font-size:14px}}
+@media (max-width:720px){.spec{grid-template-columns:repeat(2,minmax(0,1fr))}.spec div:nth-child(2){border-right:0}.spec div:nth-child(-n+2){border-bottom:1px solid var(--rule)}}
+@media (max-width:620px){body{font-size:15.5px}.lede{font-size:17px}.sec-head{grid-template-columns:auto 1fr}.sec-head .btns{grid-column:1 / 3;grid-row:auto;margin-top:10px}.sec-head p{grid-column:1 / 3}.panel{grid-template-columns:1fr}.card{padding:14px}.fig{padding:12px}}
+</style>
+</head>
+<body>
+<!--
+  plan-epic template. Edit ONLY the JSON in <script id="epic-data"> below; the page renders from it.
+  Schema and writing rules: plan-epic/SKILL.md. Phase 8 files the issues from the same block.
+-->
+<div class="shell">
+  <nav class="rail" aria-label="Contents">
+    <div class="brand" id="brand"></div>
+    <div class="brand-sub" id="brand-sub"></div>
+    <ol id="toc"></ol>
+    <div class="rail-h">Issues</div>
+    <ol class="iss" id="rail-iss"></ol>
+  </nav>
+  <main>
+    <details class="mobile-toc"><summary>Contents</summary><ol id="mtoc"></ol></details>
+    <div id="problems"></div>
+    <header class="hero" id="top">
+      <div class="eyebrow" id="eyebrow"></div>
+      <h1 id="h1"></h1>
+      <p class="lede" id="lede"></p>
+      <dl class="spec" id="figs"></dl>
+      <p class="provenance" id="provenance"></p>
+    </header>
+
+    <section id="epic">
+      <div class="sec-head"><span class="sec-num">01</span><h2>Epic</h2>
+        <div class="btns"><button type="button" class="cp" data-k="t:@epic">Copy title</button><button type="button" class="cp" data-k="b:@epic">Copy body</button></div>
+        <p>The parent issue. Its checklist lists every issue below.</p></div>
+      <article class="card" id="epic-card">
+        <header><span class="card-id">EPIC</span><span id="epic-loc"></span><h3 class="card-name" id="epic-title"></h3></header>
+        <div class="md" id="epic-md"></div>
+      </article>
+    </section>
+
+    <section id="graph">
+      <div class="sec-head"><span class="sec-num">02</span><h2>Order</h2>
+        <p>What has to merge before what. Issues are grouped in waves, top to bottom: an issue sits in the wave after the last issue it waits for, and a wave of more than four issues wraps onto a second row. Click a box to see where it sits.</p></div>
+      <figure>
+        <div class="fig"><svg id="g" role="img" aria-label="Every issue, in waves, with an arrow from each issue to the issues it unblocks."></svg></div>
+        <figcaption><b>Top to bottom.</b> An arrow runs from an issue to each issue it unblocks. Blue boxes are steps, stories and features, grey boxes are foundations, and tan boxes are standalone issues. The corner shows the size (S, M, L), +N for shared pieces built inside the issue, and any clock-bound days. An arrow that skips a row runs down the side. A dashed box is optional.</figcaption>
+      </figure>
+      <div class="panel" id="panel" aria-live="polite"></div>
+    </section>
+
+    <section id="packages">
+      <div class="sec-head"><span class="sec-num">03</span><h2>Shared pieces and who uses them</h2>
+        <p>Shared code built inside other issues, and every issue that uses it. Columns are numbered by the issue's place in the list.</p></div>
+      <div class="legend"><span><i class="d f"></i>built in this issue</span><span><i class="d"></i>used by this issue</span><span>Last column: existing code that uses it today</span></div>
+      <div class="tbl"><table id="mx"></table></div>
+    </section>
+
+    <section id="issues">
+      <div class="sec-head"><span class="sec-num">04</span><h2>Issues</h2>
+        <p>Every sub-issue, in reading order. Each body is exactly what Copy puts on the clipboard, and is self-contained.</p></div>
+      <div class="cards" id="list"></div>
+    </section>
+
+    <footer id="footer"></footer>
+  </main>
+</div>
+
+<script type="application/json" id="epic-data">
+{
+ "meta": {
+  "brand": "Example epic",
+  "brand_sub": "Org · repo",
+  "eyebrow": "Org · repo · draft for review",
+  "h1": "Replace this with the epic's headline",
+  "lede": "Two or three sentences: what the epic delivers, how the work is cut, and what the schedule depends on.",
+  "provenance": "Each issue below is exactly what its Copy buttons put on the clipboard.",
+  "footer": "Draft for review.",
+  "start": "Decided: the premise the epic rests on (link the decision)"
+ },
+ "github": {
+  "repo": "",
+  "epic": null,
+  "numbers": {}
+ },
+ "epic": {
+  "title": "Epic title",
+  "body": "Today: one paragraph on the current state. After: one paragraph on where the epic ends up.\n\n## How the work is cut\n- The shape and its rules.\n\n## Issues\n{{issues}}\n\n## Not in this epic\n- What does not change.\n\n## Open questions\n- Anything undecided."
+ },
+ "packages": {
+  "lib": {
+   "name": "Shared library",
+   "path": "internal/lib",
+   "size": "S",
+   "existing": "none"
+  }
+ },
+ "issues": [
+  {
+   "id": "design",
+   "kind": "standalone",
+   "short": "import the design",
+   "title": "Import the design into the repo",
+   "size": "S",
+   "after": [],
+   "body": "## Scope\n- Add the design files.\n\n**Unblocks:** {{first}}.\n\n## Done when\n- [ ] The files are in `docs/design/`."
+  },
+  {
+   "id": "first",
+   "kind": "story",
+   "short": "the simplest version",
+   "title": "Do the simplest useful thing end to end",
+   "size": "M",
+   "prs": 2,
+   "builds": [
+    "lib"
+   ],
+   "after": [
+    "design"
+   ],
+   "body": "## User story\nAs a user, I want the simplest version, so that I get value now.\n\n**Blocked by:** {{design}}.\n\n## Acceptance criteria\n- [ ] A checkable outcome.\n\n## References\n- `path/to/file.go:12`"
+  },
+  {
+   "id": "second",
+   "kind": "story",
+   "short": "add a capability",
+   "title": "Add one capability on top",
+   "size": "S",
+   "uses": [
+    "lib"
+   ],
+   "after": [
+    "first"
+   ],
+   "body": "## User story\nAs a user, I want more, so that it is better.\n\n**Blocked by:** {{first}}.\n\n## Acceptance criteria\n- [ ] A checkable outcome."
+  },
+  {
+   "id": "third",
+   "kind": "story",
+   "short": "move the old thing",
+   "title": "Move the old thing onto the new path",
+   "size": "S",
+   "soak_days": 7,
+   "uses": [
+    "lib"
+   ],
+   "after": [
+    "first"
+   ],
+   "body": "## User story\nAs an operator, I want the old thing on the new path, so that there is one way to do it.\n\n**Blocked by:** {{first}}.\n\n## Acceptance criteria\n- [ ] The old code is deleted."
+  },
+  {
+   "id": "cleanup",
+   "kind": "standalone",
+   "short": "remove the old path",
+   "title": "Remove the old path",
+   "size": "S",
+   "after": [
+    "second",
+    "third"
+   ],
+   "body": "**Blocked by:** {{second}} and {{third}}.\n\n## Done when\n- [ ] It is gone."
+  }
+ ]
+}
+</script>
+<script>
+{
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const showProblems=ps=>{document.getElementById('problems').innerHTML=`<div class="note"><span class="tag">Data problems</span><ul>${[...new Set(ps)].map(p=>`<li>${esc(p)}</li>`).join('')}</ul></div>`};
+let D;try{D=JSON.parse(document.getElementById('epic-data').textContent)}
+catch(e){showProblems([`The epic-data block is not valid JSON: ${e.message}. Inside strings, write < as \\u003c.`]);throw e}
+const M=D.meta||{},GHD=D.github||{},NUM=GHD.numbers||{};
+const PK=D.packages||{},ISS=D.issues||[];
+const SZ={S:'small',M:'medium',L:'large'};
+const KINDS=['step','foundation','feature','story','standalone'];
+const PAGE_REF=/\b(this|the) (page|artifact)\b|\bthis document\b|\bsee the plan\b|\bthe plan doc\b|\bepic doc\b|\bas described above\b/i;
+const ghUrl=n=>GHD.repo&&n?`https://github.com/${GHD.repo}/issues/${n}`:'';
+const pad=n=>String(n).padStart(2,'0');
+const after=i=>i.after||[],builds=i=>i.builds||[],uses=i=>i.uses||[],prsOf=i=>i.prs||1;
+const tag=i=>(i.kind||'').toUpperCase()+(typeof i.n==='number'?' '+pad(i.n):'');
+
+/* ---------- validation: shown as a banner; fix every problem before filing ---------- */
+const problems=[];
+ISS.forEach((i,k)=>{['id','kind','short','title','body'].forEach(f=>{if(!i[f])problems.push(`${i.id||'issue '+(k+1)}: missing ${f}`)});
+ if(i.id&&!/^[a-z0-9-]+$/.test(i.id))problems.push(`${i.id}: ids use only lowercase letters, digits and hyphens`);
+ i.id=String(i.id||`issue-${k+1}`);i.short=String(i.short||i.id);i.title=String(i.title||i.short);i.body=String(i.body??'')});
+if(!D.epic||!D.epic.title||!D.epic.body)problems.push('epic: missing title or body');
+D.epic={...D.epic,title:String((D.epic||{}).title||''),body:String((D.epic||{}).body||'')};
+const byId=Object.fromEntries(ISS.map(i=>[i.id,i]));
+const seen=new Set();ISS.forEach(i=>{if(seen.has(i.id))problems.push(`Duplicate issue id ${i.id}`);seen.add(i.id);
+ if(i.kind&&!KINDS.includes(i.kind))problems.push(`${i.id}: kind must be one of ${KINDS.join(', ')}`);
+ after(i).forEach(a=>{if(!byId[a])problems.push(`${i.id}: after names unknown issue ${a}`)});
+ [...builds(i),...uses(i)].forEach(p=>{if(!PK[p])problems.push(`${i.id}: unknown package ${p}`)});
+ (i.body.match(/\{\{([^}]+)\}\}/g)||[]).forEach(t=>{const k=t.slice(2,-2);if(k!=='issues'&&!byId[k])problems.push(`${i.id}: body token ${t} names no issue`)});
+ if(PAGE_REF.test(i.body))problems.push(`${i.id}: body refers to the page or the plan; issues must be self-contained`)});
+(D.epic.body.match(/\{\{([^}]+)\}\}/g)||[]).forEach(t=>{const k=t.slice(2,-2);if(k!=='issues'&&!byId[k])problems.push(`epic: body token ${t} names no issue`)});
+if(!D.epic.body.includes('{{issues}}'))problems.push('epic: body has no {{issues}} checklist');
+if(PAGE_REF.test(D.epic.body))problems.push('epic: body refers to the page or the plan; it is filed as an issue');
+Object.keys(PK).forEach(k=>{const b=ISS.filter(i=>builds(i).includes(k)).length;
+ if(b>1)problems.push(`package ${k} is built by ${b} issues; it needs one`);
+ if(!b&&!PK[k].exists)problems.push(`package ${k} is built by no issue; build it somewhere or mark it "exists": true`)});
+
+/* ---------- waves: an issue sits one row below the last thing it waits for ---------- */
+const rank={},visiting=new Set();
+const rk=id=>{if(id in rank)return rank[id];if(visiting.has(id)){problems.push(`after has a cycle through ${id}`);return 0}
+ visiting.add(id);const r=Math.max(-1,...after(byId[id]).filter(a=>byId[a]).map(rk))+1;visiting.delete(id);return rank[id]=r};
+ISS.forEach(i=>rk(i.id));
+if(problems.length)showProblems(problems);
+
+/* ---------- references: {{id}} and {{issues}} ---------- */
+const label=id=>{const i=byId[id];if(!i)return`{{${id}}}`;const n=NUM[id];
+ return typeof i.n==='number'?`${i.kind} ${i.n} (${i.short}${n?`, #${n}`:''})`:(n?`${i.short} (#${n})`:i.short)};
+const issueList=()=>ISS.map(i=>`- [ ] ${NUM[i.id]?'#'+NUM[i.id]:i.title}`).join('\n');
+const resolve=md=>String(md).replace(/\{\{issues\}\}/g,issueList).replace(/\{\{([^}]+)\}\}/g,(_,id)=>label(id));
+
+/* ---------- markdown: the GitHub subset issues use ---------- */
+const inl=s=>esc(s).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g,'<a href="$2">$1</a>');
+function render(md){const out=[];let list=null,pre=null,tbl=null;
+ const close=()=>{if(list){out.push(list==='cbx'?'</ul>':`</${list}>`);list=null}if(tbl){out.push(`<div class="tbl"><table><thead><tr>${tbl[0].map(c=>`<th>${inl(c)}</th>`).join('')}</tr></thead><tbody>${tbl.slice(1).map(r=>`<tr>${r.map(c=>`<td>${inl(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`);tbl=null}};
+ for(const line of md.split('\n')){let m;
+  if(pre!==null){if(/^\s*```/.test(line)){out.push(`<pre><code>${esc(pre.join('\n'))}</code></pre>`);pre=null}else pre.push(line);continue}
+  if(/^\s*```/.test(line)){close();pre=[];continue}
+  if(!line.trim()){close();continue}
+  if(/^\|.*\|\s*$/.test(line)){if(tbl&&tbl.length===1&&!tbl.sep&&/^\|(\s*:?-+:?\s*\|)+\s*$/.test(line)){tbl.sep=1;continue}if(!tbl){close();tbl=[]}
+   tbl.push(line.trim().slice(1,-1).split(/(?<!\\)\|/).map(c=>c.trim().replace(/\\\|/g,'|')));continue}
+  if((m=line.match(/^(#{2,4}) (.*)$/))){close();const l=m[1].length+1;out.push(`<h${l}>${inl(m[2])}</h${l}>`);continue}
+  if((m=line.match(/^\s*- \[[ x]\] (.*)$/))){if(list!=='cbx'){close();out.push('<ul class="cbx">');list='cbx'}out.push(`<li>${inl(m[1])}</li>`);continue}
+  if((m=line.match(/^\s*- (.*)$/))){if(list!=='ul'){close();out.push('<ul>');list='ul'}out.push(`<li>${inl(m[1])}</li>`);continue}
+  if((m=line.match(/^\d+\. (.*)$/))){if(list!=='ol'){close();out.push('<ol>');list='ol'}out.push(`<li>${inl(m[1])}</li>`);continue}
+  close();out.push(`<p>${inl(line)}</p>`)}
+ if(pre!==null)out.push(`<pre><code>${esc(pre.join('\n'))}</code></pre>`);close();return out.join('')}
+
+/* ---------- header, rail ---------- */
+const set=(id,v,html)=>{const e=document.getElementById(id);if(e)e[html?'innerHTML':'textContent']=v||''};
+set('brand',M.brand);set('brand-sub',M.brand_sub);set('h1',M.h1);set('lede',M.lede);set('footer',M.footer);
+set('eyebrow',esc(M.eyebrow)+(GHD.epic?` · filed as <a href="${ghUrl(GHD.epic)}">#${GHD.epic}</a>`:''),true);
+set('provenance',inl(M.provenance||''),true);
+document.title=M.brand||D.epic.title;
+const hasPk=Object.keys(PK).length>0;
+const toc=[['epic','Epic'],['graph','Order'],...(hasPk?[['packages','Shared pieces']]:[]),['issues','Issues']];
+if(!hasPk)document.getElementById('packages').remove();
+set('toc',toc.map(([h,t])=>`<li><a href="#${h}">${t}</a></li>`).join(''),true);
+set('mtoc',toc.map(([h,t])=>`<li><a href="#${h}">${t}</a></li>`).join(''),true);
+document.querySelectorAll('.sec-num').forEach((e,i)=>e.textContent=pad(i+1));
+set('rail-iss',ISS.map((i,k)=>`<li><a href="#${i.id}" data-n="${pad(k+1)}">${esc(i.short)}</a></li>`).join(''),true);
+
+const plural=(k,n)=>n===1?k:k==='story'?'stories':k+'s';
+const counts=KINDS.map(k=>[k,ISS.filter(i=>i.kind===k).length]).filter(([,n])=>n).map(([k,n])=>`${n} ${plural(k,n)}`);
+const waves=Math.max(0,...Object.values(rank))+1;
+const figs=M.figures||[['Issues',String(ISS.length),counts.join(', ')],['PRs',String(ISS.reduce((a,i)=>a+prsOf(i),0)),'counting each shared piece built inside an issue'],['Waves',String(waves),'rows in the order graph; issues in one row can run at once'],
+ ...(ISS.some(i=>i.soak_days)?[['Clock-bound',ISS.filter(i=>!i.optional).reduce((a,i)=>a+(i.soak_days||0),0)+' days','time on real traffic or time that agents can\'t speed up']]:[])];
+set('figs',figs.map(([t,b,s])=>`<div><dt>${esc(t)}</dt><dd>${esc(b)}<small>${esc(s)}</small></dd></div>`).join(''),true);
+document.getElementById('figs').style.gridTemplateColumns=`repeat(${Math.min(figs.length,4)},minmax(0,1fr))`;
+
+/* ---------- epic and issue cards ---------- */
+set('epic-title',D.epic.title);
+set('epic-loc',GHD.epic?`<a class="card-loc" href="${ghUrl(GHD.epic)}">#${GHD.epic}</a>`:'',true);
+set('epic-md',render(resolve(D.epic.body)),true);
+const badges=i=>`<span class="st ${i.kind==='standalone'?'const':'design'}">${prsOf(i)} PR${prsOf(i)>1?'s':''}${i.size?' · '+esc(i.size):''}</span>${i.soak_days?`<span class="st soak">${i.soak_days}d clock-bound</span>`:''}${i.optional?'<span class="st new">optional</span>':''}`;
+set('list',ISS.map(i=>`<article class="card${i.optional?' opt':''}${i.kind==='standalone'||i.kind==='foundation'?' solo':''}" id="${i.id}"><header><span class="card-id">${esc(tag(i))}</span>${badges(i)}${NUM[i.id]?`<a class="card-loc" href="${ghUrl(NUM[i.id])}">#${NUM[i.id]}</a>`:''}<h3 class="card-name">${esc(i.title)}</h3><div class="btns"><button type="button" class="cp" data-k="t:${i.id}">Copy title</button><button type="button" class="cp" data-k="b:${i.id}">Copy body</button></div></header><div class="md">${render(resolve(i.body))}</div></article>`).join(''),true);
+
+/* ---------- package map: columns are the issues that build or use a piece ---------- */
+if(hasPk){const cols=ISS.filter(i=>builds(i).length||uses(i).length);
+ const builder=k=>ISS.find(i=>builds(i).includes(k));
+ set('mx',`<thead><tr><th>Piece</th>${cols.map(i=>`<th title="${esc(i.title)}">${ISS.indexOf(i)+1}</th>`).join('')}<th>Existing users</th></tr></thead><tbody>${Object.keys(PK).map(k=>`<tr><td>${builder(k)?`<a href="#${builder(k).id}">${esc(PK[k].name)}</a>`:esc(PK[k].name)+(PK[k].exists?' <span class="st const">exists</span>':'')}</td>${cols.map(i=>builds(i).includes(k)?'<td><span class="d f" title="built here"></span></td>':uses(i).includes(k)?'<td><span class="d" title="uses"></span></td>':'<td></td>').join('')}<td>${inl(PK[k].existing||'')}</td></tr>`).join('')}</tbody><tfoot><tr><td></td>${cols.map(i=>`<td class="sv">${esc(i.short)}</td>`).join('')}<td></td></tr></tfoot>`,true)}
+
+/* ---------- order graph ---------- */
+const svg=document.getElementById('g');
+const W=1000,P=16,NH=46,GX=16,GY=34,PER=4,BH=40,LANE=6;
+/* rows first: a wave wraps onto extra rows after PER issues */
+const rows=[];for(let r=0;r<waves;r++){const w=ISS.filter(i=>rank[i.id]===r);for(let k=0;k<w.length;k+=PER)rows.push(w.slice(k,k+PER))}
+const rowOf={};rows.forEach((row,r)=>row.forEach(i=>rowOf[i.id]=r));
+const edges=[];ISS.forEach(i=>after(i).forEach(a=>byId[a]&&a in rowOf&&edges.push([a,i.id])));
+/* an edge goes down a side lane only when a box in a row it crosses is in its way; the boxes are laid out inside the lanes */
+let pos={},gutter={},gut=0,G=0,y=0;
+const layout=g=>{const NW=Math.floor((W-2*(P+g)-(PER-1)*GX)/PER);pos={};y=P+(M.start?BH+24:0);
+ rows.forEach(part=>{const w=part.length*NW+(part.length-1)*GX,x0=(W-w)/2;part.forEach((i,j)=>pos[i.id]={x:x0+j*(NW+GX),y,w:NW,it:i});y+=NH+GY})};
+const blocked=([a,b])=>{const A=pos[a],B=pos[b],xa=A.x+A.w/2,xb=B.x+B.w/2,lo=Math.min(xa,xb)-6,hi=Math.max(xa,xb)+6;
+ return rows.slice(rowOf[a]+1,rowOf[b]).some(row=>row.some(i=>pos[i.id].x<hi&&pos[i.id].x+pos[i.id].w>lo))};
+for(let k=0;;k++){layout(G);gutter={};gut=0;edges.forEach(e=>{if(rowOf[e[1]]-rowOf[e[0]]>1&&blocked(e))gutter[e.join('>')]=gut++});
+ const g2=gut?10+Math.ceil(gut/2)*LANE:0;if(g2<=G||k===3)break;G=g2}
+const H=y-GY+P+4;svg.setAttribute('viewBox',`0 0 ${W} ${Math.max(H,80)}`);
+const ep=([a,b])=>{const A=pos[a],B=pos[b];
+ if(Math.abs(A.y-B.y)<5){const l=A.x<B.x;const x1=l?A.x+A.w:A.x,x2=l?B.x-3:B.x+B.w+3,yy=A.y+NH/2;return`M${x1} ${yy}L${x2} ${yy}`}
+ const x1=A.x+A.w/2,y1=A.y+NH,x2=B.x+B.w/2,y2=B.y-3;
+ const g=gutter[a+'>'+b];if(g!==undefined){/* skips a wave: run down the nearer side, clear of the boxes between */
+  const right=g%2===1,lane=Math.floor(g/2),gx=right?W-P-4-lane*LANE:P+4+lane*LANE,ya=y1+GY/2-4-(g%3)*3,yb=y2-GY/2+4;return`M${x1} ${y1}L${x1} ${ya}L${gx} ${ya}L${gx} ${yb}L${x2} ${yb}L${x2} ${y2}`}
+ const m=Math.max(14,(y2-y1)/2);return`M${x1} ${y1}C${x1} ${y1+m},${x2} ${y2-m},${x2} ${y2}`};
+const node=id=>{const q=pos[id],i=q.it;const cls='n'+(i.kind==='standalone'?' solo':i.kind==='foundation'?' fnd':'')+(i.optional?' opt':'');
+ const corner=[i.size,builds(i).length?`+${builds(i).length}`:'',i.soak_days?`${i.soak_days}d`:''].filter(Boolean).join(' · ');
+ const max=Math.floor((q.w-20)/7.2);let lab=i.short;if(lab.length>max)lab=lab.slice(0,max-1)+'…';
+ return`<g class="${cls}" data-id="${id}" tabindex="0" role="button" aria-label="${esc(tag(i)+': '+i.short)}"><rect x="${q.x}" y="${q.y}" width="${q.w}" height="${NH}" rx="6"/><text class="id" x="${q.x+10}" y="${q.y+17}">${esc(tag(i))}</text><text class="est" x="${q.x+q.w-10}" y="${q.y+17}" text-anchor="end">${esc(corner)}</text><text x="${q.x+10}" y="${q.y+35}">${esc(lab)}</text></g>`};
+svg.innerHTML=`<defs><marker id="ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L8 4L0 8z" class="ah"/></marker></defs>`
+ +(M.start?`<g class="n gate"><rect x="${P}" y="${P}" width="${W-2*P}" height="${BH}" rx="6"/><text x="${P+14}" y="${P+25}">${esc(M.start)}</text></g>`:'')
+ +edges.map(e=>`<path class="e" data-a="${e[0]}" data-b="${e[1]}" d="${ep(e)}" marker-end="url(#ah)"/>`).join('')
+ +Object.keys(pos).map(node).join('');
+
+const panel=document.getElementById('panel');
+const chip=(href,txt,cls)=>`<a class="chip ${cls||''}" href="#${href}">${esc(txt)}</a>`;
+const showDefault=()=>{svg.classList.remove('sel');panel.innerHTML=`<div><h3>${ISS.length} issues in ${waves} wave${waves>1?'s':''}</h3><p>An issue can start once everything it waits for has merged. Clock-bound work, such as a side-by-side run, can keep going while later issues are built.</p>${[...Array(waves).keys()].map(r=>`<div class="row"><span>Wave ${r+1}</span>${ISS.filter(i=>rank[i.id]===r).map(i=>chip(i.id,i.short)).join('')}</div>`).join('')}</div>`};
+const select=id=>{const q=pos[id];if(!q)return;const s=q.it;
+ const on=new Set([id]);edges.forEach(([a,b])=>{if(a===id)on.add(b);if(b===id)on.add(a)});
+ svg.classList.add('sel');
+ svg.querySelectorAll('.n[data-id]').forEach(n=>{n.classList.toggle('on',on.has(n.dataset.id));n.classList.toggle('me',n.dataset.id===id)});
+ svg.querySelectorAll('.e').forEach(e=>e.classList.toggle('on',e.dataset.a===id||e.dataset.b===id));
+ const wait=after(s).map(a=>byId[a]).filter(Boolean),un=ISS.filter(x=>after(x).includes(s.id));
+ const h=`<h3>${esc(s.title)}</h3><p>${esc(tag(s).toLowerCase())} · ${prsOf(s)} PR${prsOf(s)>1?'s':''}${s.size?' · '+(SZ[s.size]||s.size):''}${s.soak_days?` · ${s.soak_days} clock-bound days`:''}</p><div class="row"><span>Waits for</span>${wait.length?wait.map(x=>chip(x.id,x.short,'g')).join(''):'<span>nothing</span>'}</div><div class="row"><span>Unblocks</span>${un.length?un.map(x=>chip(x.id,x.short,'g')).join(''):'<span>nothing</span>'}</div>${builds(s).length?`<div class="row"><span>Builds</span>${builds(s).map(k=>`<span class="chip g">${esc(PK[k]?PK[k].name:k)}</span>`).join('')}</div>`:''}<div class="row">${chip(s.id,'Read the issue')}</div>`;
+ panel.innerHTML=`<div>${h}</div><div class="btns"><button type="button" id="clr">Show all</button></div>`;document.getElementById('clr').onclick=showDefault};
+svg.addEventListener('click',ev=>{const g=ev.target.closest('.n[data-id]');if(g)select(g.dataset.id)});
+svg.addEventListener('keydown',ev=>{const g=ev.target.closest('.n[data-id]');if(g&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();select(g.dataset.id)}});
+showDefault();
+
+/* ---------- rail highlight, copy ---------- */
+if('IntersectionObserver' in window){const by={};document.querySelectorAll('#toc a').forEach(a=>by[a.getAttribute('href').slice(1)]=a);let cur=null;
+ const o=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){cur&&cur.classList.remove('on');cur=by[e.target.id];cur&&cur.classList.add('on')}}),{rootMargin:'-20% 0px -70% 0px'});
+ document.querySelectorAll('main section[id]').forEach(x=>o.observe(x))}
+const copy=async(text,btn)=>{const t=btn.textContent;try{await navigator.clipboard.writeText(text);btn.textContent='Copied';btn.classList.add('done')}catch(e){btn.textContent='Copy blocked by the browser'}setTimeout(()=>{btn.textContent=t;btn.classList.remove('done')},1800)};
+document.addEventListener('click',ev=>{const b=ev.target.closest('button.cp');if(!b)return;const kind=b.dataset.k[0],id=b.dataset.k.slice(2);
+ const it=id==='@epic'?D.epic:byId[id];copy(kind==='t'?it.title:resolve(it.body),b)});
+}
+</script>
+</body>
+</html>

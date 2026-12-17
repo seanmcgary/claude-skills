@@ -122,7 +122,7 @@ The example summary line counts every section: 53 = 47 Fix + 5 Reject + 1 Defer,
   that file, and nothing wider. This is the group's blast radius. Write the narrowest command
   that covers it; never the full suite.
 - **`Sev`** is `HIGH` / `MEDIUM` / `LOW`. **`Dim`** is the reviewer dimension abbreviated —
-  `sec`, `qual`, `std`, `a11y`, `design`, `seam`.
+  `sec`, `qual`, `std`, `scope`, `a11y`, `design`, `seam`.
 - **`Prescribed fix`** names the symbol, the line, and the concrete change. Write it the way a
   planner writes a task: the executor must not have to re-derive what you already worked out.
   The banned words are `consider`, `improve`, `handle properly`, `review`, `ensure` — every one
@@ -132,7 +132,9 @@ The example summary line counts every section: 53 = 47 Fix + 5 Reject + 1 Defer,
 - **A product or design choice with no plan or design behind it, needed to fix a defect, is a Fix.** The triager picks the
   option, writes the fix, and starts the Finding cell with `Decision:` and the reason. The
   executor logs it as a deviation. Only a question an agent does not own alone (a public price,
-  new recurring cost, a legal or compliance surface) goes in `Decisions needed`.
+  new recurring cost, a legal or compliance surface) goes in `Decisions needed`. So does an
+  acceptance criterion or adopted design decision that forces coupling the conventions forbid:
+  quote it and propose the rewording, while the Fix section builds its narrowest reading.
 - **`Pre-merge checks`** holds checks that cannot run headless: a device, a simulator,
   VoiceOver. Never a check against a live environment (`conventions.md` § No live-environment
   acceptance). They are not deferrals. The executor copies them into the PR

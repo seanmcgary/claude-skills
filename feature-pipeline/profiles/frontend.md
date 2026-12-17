@@ -46,5 +46,6 @@ Replace the backend security/quality/standards rubric with the dimensions below 
 - **Client security:** no untrusted input reaching an HTML sink (`dangerouslySetInnerHTML`, `v-html`, `innerHTML`, `eval`) without sanitization — **HIGH** (XSS); no secrets/keys/tokens shipped in the client bundle — **HIGH**; auth-gated UI is defense-in-depth only — the real check must exist server-side (flag a client-only gate as **MEDIUM**); destructive actions require an explicit confirmation step.
 - **Quality (shared):** component/interaction test coverage for new components; no uncaught console errors; error and empty states handled — same severities as the backend quality rubric.
 - **Standards (shared):** the project's component conventions, styling approach, commit-message format, and doc-sync — from the existing standards rubric.
+- **Boundaries (shared):** the requirements & boundaries rubric at plan review and the scope & coupling rubric at diff review, unchanged — scope against the plan, vendor coupling, premature sharing, cross-boundary reach.
 
 Drop the backend-only categories (tenant isolation on queries, migration registration, raw-query injection) when the change is pure-frontend.

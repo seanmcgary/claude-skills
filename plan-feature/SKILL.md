@@ -27,16 +27,24 @@ to `inherit`.
 
 ## Preconditions
 
-1. **A GitHub issue.** The issue is the entire coordination surface: the spec and plan live in
-   it as comments, and every question and the gate happen there. If the invocation names no
-   issue, ask for one (or offer to create it) — that bootstrap ask is the only permitted CLI
-   prompt.
+1. **A GitHub issue.** The issue is the entire coordination surface: the spec, the plan and
+   Pipeline State live on it as issue artifacts (see "Issue artifacts" in `pipeline-state.md`),
+   and every question and the gate happen there as comments. If the invocation names no issue,
+   ask for one (or offer to create it) — that bootstrap ask is the only permitted CLI prompt.
 2. **The issue carries `status:ready-for-spec`.** That label is the deliberate act of putting an
    issue into the planning queue, and it is applied by a human. Do not plan an issue that lacks
    it — say so and stop. (The older `status:needs-spec` is a backlog wish, not a trigger.)
 3. **Not already past the gate.** If the issue carries `status:ready-for-execution`, planning is
    done and approved; refuse and direct the user to `build-feature`. If Pipeline State shows
-   stage >= 3, the same.
+   stage >= 3, the same. Decide the issue's mode before you read `stage` (rule 6 of "Issue
+   artifacts" in `pipeline-state.md`).
+
+**Comment mode.** On an issue planned before artifacts (see "Issues planned before artifacts:
+comment mode" in `pipeline-state.md`), every step below that names the `Plan` or `Pipeline State`
+artifact uses the plan comment, and every step that names the `Spec` artifact uses the spec
+comment: read them there, edit them in place, and link them from the gate. Never create, edit or
+push an artifact on a comment-mode issue. One artifact write would switch the issue to artifact
+mode while its approved plan stays in the comment.
 
 ## Human interaction: batched comments, never prompts
 
@@ -46,8 +54,10 @@ either wait for the reply via a backgrounded `gh` poll, or — when an orchestra
 run headless — stop and let it resume you. Never post serial one-question comments; never fall
 back to an interactive prompt.
 
-Read the issue body and **all** existing comments before asking anything. They are the record of
-what has already been asked and answered; never re-ask a question the thread already answers.
+Read the issue body, **all** existing comments, and its artifacts
+(`gh issue artifact list <issue> --json number,name,type,body`; `gh issue view` does not show
+them) before asking anything. They are the record of what has already been asked and answered;
+never re-ask a question the thread already answers.
 
 ## Phase 1 — Premise & blast-radius check
 
@@ -81,14 +91,15 @@ marked `issue` or `design` (see "Ask fidelity" in the premise check).
 
 Brainstorm only when the issue states a problem without a design. Then invoke `brainstorming`
 (the host's design-exploration skill; see the sub-skill intent map in `conventions.md`), informed
-by the phase-1 findings, and write the spec as an issue comment. Either way, write the spec in
-**Simplified Technical English (ASD-STE100)** — see the writing-style section in `conventions.md`.
+by the phase-1 findings, and write the spec as the issue's `Spec` artifact (the spec comment in comment mode). Either way, write
+the spec in **Simplified Technical English (ASD-STE100)** — see the writing-style section in `conventions.md`.
 
 - **Small changes:** skip both brainstorming and the written spec once the premise check is
   clean and the approach is unambiguous — the premise check is the correctness gate and the plan
   doubles as the spec.
 - **Existing spec:** if one already exists, skip brainstorming and go to the plan — but still run
-  the premise check against it.
+  the premise check against it. In artifact mode, copy a spec that is only in a comment into the
+  `Spec` artifact first (see "The spec" in `pipeline-state.md`).
 - Brainstorming's one-question-at-a-time rule is **overridden**: collect all clarifying questions
   into one batched issue comment (see above).
 - **An out-of-scope list names features the issue does not ask for. It never names defects.** A
@@ -167,37 +178,44 @@ cite the file.
 
 Two requirements are specific to this skill:
 
-- **Location:** the plan is an **issue comment**, not a repo file. Do not create
-  `docs/superpowers/plans/…`. On revision, EDIT that comment in place (track its ID in Pipeline
-  State); never post a duplicate plan. Materialize a local, UNCOMMITTED working copy for executor
-  tooling that needs a plan file, kept in sync with the comment.
+- **Location:** the plan is the issue's **`Plan` artifact**, not a repo file and not a comment.
+  Do not create `docs/superpowers/plans/…`. On revision, EDIT that artifact in place; never create
+  a second `Plan`. Keep a local, UNCOMMITTED working copy for tooling that needs a plan file. Before
+  every change, download the artifact over it; after, push it with `gh issue artifact edit`
+  (rule 7 of "Issue artifacts" in `pipeline-state.md`). On a comment-mode issue, edit the plan
+  comment in place instead, and create no artifacts.
 - **`### Design assets`** — the committed paths from phase 3, or an explicit statement that this
   feature has no visual surface.
 
-Then initialize or update the `## Pipeline State` block per `pipeline-state.md`.
+Then create or update Pipeline State per `pipeline-state.md`: the artifact, or the plan comment's
+block in comment mode.
 
 ## Phase 5 — Plan review
 
 Per the Right-Sizing class, using the active profile's **reviewer slice** for dimensions, with
 all reviewers at the `senior` tier (resolved per `$SKILLS_ROOT/feature-pipeline/tiers.md`):
 
-- **Standard/Large:** invoke `reviewing-plans` — three profile-aware reviewers.
-- **Small:** one combined-dimension pass, unless the premise check flagged risk, in which case
+- **Standard/Large:** invoke `reviewing-plans` — four profile-aware reviewers.
+- **Small:** one combined-dimension pass that includes the requirements & boundaries rubric, unless the premise check flagged risk, in which case
   escalate to the full `reviewing-plans`.
 
-Apply the resulting fixes to the plan comment **in place**. A review of some weight always runs
+Apply the resulting fixes to the plan **in place** (the `Plan` artifact, or the plan comment in
+comment mode): re-read it, fix, write it back. A review of some weight always runs
 before the gate.
 
 ## Phase 6 — The gate (you stop here)
 
-Post the gate as an issue comment, @-mentioning `@seanmcgary`:
+Post the gate as an issue comment, @-mentioning `@seanmcgary`. Link the `Plan` artifact, and the
+`Spec` artifact if there is one, by their `url` (in comment mode, link the plan and spec comments). An artifact edit sends no notification; this
+comment is what tells the owner the plan is ready.
 
 > The plan has been reviewed across the active profile's dimensions. To approve: apply the
 > `status:ready-for-execution` label. To request changes: comment what you want changed and
 > re-add `status:ready-for-spec`.
 
 **Sign-off items.** If the issue marks anything "needs review", "needs sign-off", or "decide at
-the gate" — or the plan commits something sensitive, such as confidential fixtures — list each
+the gate" — or the plan commits something sensitive, such as confidential fixtures, or plan review
+returned an **Ask** (a criterion whose text needs rewording) — list each
 as a **numbered yes/no question** in the gate comment, and add: "The label approves the plan's
 defaults except the numbered sign-off items; reply with each number and yes or no. An unanswered
 item is dropped." Keep the list to items that truly need a human; the rest are logged defaults.
@@ -212,14 +230,21 @@ is the one thing that authorizes an agent to write code against this plan. A com
 If you find yourself about to set it, you have misread the gate: stop instead.
 
 If you are re-invoked while Pipeline State is at stage 2, that is a **change request**, never an
-approval. Read the latest human comment, revise the plan, edit the plan comment in place, re-run
-the review, and present the gate again. Repeat for as many rounds as the human wants.
+approval. Read the latest human comment, re-read the plan (the `Plan` artifact, or the plan comment in comment mode), revise it, write it back in place,
+re-run the review, and present the gate again. Repeat for as many rounds as the human wants.
 
 ## Before you stop, always
 
-- The `## Pipeline State` block is current — including `branch`, `pr`, and `design assets` — so
+- Pipeline State (the artifact, or the plan comment's block in comment mode) is current — including `branch`, `pr`, and `design assets` — so
   the next resume is exact.
 - Any design branch is **pushed**. An unpushed commit in a disposable worktree is lost work.
+- Every issue the plan depends on is a GitHub `blocked_by` link on this issue, not only a "Depends
+  on" line in prose. The execution loop holds a blocked issue from the links alone, and never
+  dispatches `build-feature` against an unmerged dependency. See precondition 3 of
+  `build-feature` for the command.
+- `status:ready-for-spec` is not on the issue. You never apply your own loop's trigger: a run
+  that cannot finish ends at the gate or with a question for the owner. See "Ending a run:
+  never re-trigger your own loop" in `conventions.md`.
 - You have written no implementation code, and opened no PR other than the design-assets draft.
 
 ## Red flags

@@ -16,7 +16,7 @@ in the CLI.
 
 **If a GitHub issue is driving the work, do not use this skill.** Use `plan-feature` (planning →
 human gate) and then `build-feature` (execution → review-ready PR). Those two coordinate through
-the issue and its `status:*` labels, keep the spec and plan as issue comments, and sync design
+the issue and its `status:*` labels, keep the spec and plan as issue artifacts, and sync design
 assets before the gate. This skill has no issue mode.
 
 Shared reference — **read these at the paths below** (see the portability section in
@@ -168,7 +168,7 @@ stage-5 rounds. It stays a draft until stage 5.
 
 1. This is the **one authoritative whole-diff fan-out**:
    - **Standard/Large:** invoke `reviewing-commits` on the feature branch — format and lint,
-     then three parallel **profile-aware** reviewers over the branch diff at the `senior`
+     then four parallel **profile-aware** reviewers over the branch diff at the `senior`
      tier; triage into a findings artifact, then one fresh subagent per file group applying
      it, with the **full** test suite once at the end (the run's one full-suite pass; per-task
      runs were targeted). Fold the fixes in as commits. Re-reviews are scope-bounded.

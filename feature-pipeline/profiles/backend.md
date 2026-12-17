@@ -30,10 +30,11 @@ already knows how to reach; the frontend profile is where verification diverges.
 
 ## Reviewer slice (stages 2 & 4)
 
-The backend reviewer rubric **is** the security / quality / standards rubric already written into `reviewing-plans` (stage 2) and `reviewing-commits` (stage 4). Use those rubrics verbatim — they are the backend dimensions:
+The backend reviewer rubric **is** the security / quality / standards / boundaries rubric already written into `reviewing-plans` (stage 2) and `reviewing-commits` (stage 4). Use those rubrics verbatim — they are the backend dimensions:
 
 - **Security:** auth on every route + a test proving it; tenant/owner isolation on every query + a cross-tenant rejection test; no injection; validated request fields; no secrets in logs; race conditions in read-then-write paths; crypto hygiene; metadata-only reads on sensitive resources.
 - **Quality:** one test per behaviour, at the outermost surface; simplicity (delete no-caller code); error-path completeness; deterministic user-facing output; interface consistency (Produces/Consumes).
+- **Boundaries** (plan: Requirements & Boundaries; diff: Scope & Coupling): implementation-shaped or vendor-coupled criteria raised to the human; no vendor or infrastructure specifics outside deploy config; nothing shared with one consumer; no reach into another service's internals; the diff matches the plan, including what earlier review rounds added.
 - **Standards:** routing/handler convention, schema/enum conventions, migration registration, doc-sync/codegen, logging style, commit-message format.
 
 No profile-specific additions or removals — this profile is the rubric's native domain.
