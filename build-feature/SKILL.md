@@ -29,23 +29,43 @@ to inherit the invoking session's model when resolution falls back to `inherit`.
 
 1. **The issue carries `status:ready-for-execution`** — or it carries `status:needs-execution-input`
    or `status:ready-for-review` and Pipeline State is at stage >= 3, which is a resume (see
-   Phase 4). The label is your authorization to write code. Without one of these, REFUSE and
+   Phase 4). Decide the issue's mode before you read `stage` (rule 6 of "Issue artifacts" in
+   `pipeline-state.md`). The label is your authorization to write code. Without one of these, REFUSE and
    direct the user to `plan-feature`. Never plan here, never
    re-open the gate, never apply the label to yourself.
-2. **The issue has an approved plan with a `## Pipeline State` block.** If the block is missing,
-   REFUSE — do not reconstruct it. The fields you would have to guess (`branch`,
-   `design assets`) are precisely the ones that cause silent data loss when guessed wrong.
+2. **The issue has an approved plan and Pipeline State:** the `Plan` and `Pipeline State`
+   artifacts, or the plan comment on a comment-mode issue (see "Issue artifacts" in
+   `pipeline-state.md`). If either is missing, REFUSE — do not reconstruct it. The fields you would have to guess
+   (`branch`, `design assets`) are precisely the ones that cause silent data loss when guessed
+   wrong.
 3. **Every issue under the plan's or issue's "Depends on" is closed**, or the plan names the merged
-   PR that satisfies it. If not, post one comment listing the open dependencies, keep
-   `status:ready-for-execution`, and stop with a status report. Do not set
-   `status:needs-execution-input`: nothing is needed from a human, and the next invocation
-   re-checks.
+   PR that satisfies it. If not, first find the issue to link for each open dependency. A
+   dependency that is an issue is its own link. A dependency that is an open PR is linked through
+   the issue it closes. Then take exactly one of these paths:
+
+   - **Every open dependency has an issue to link.** Park the issue on its dependencies:
+     1. Record each one as a GitHub `blocked_by` link on this issue, if it is not one already.
+        Prose in the issue body is not enough: the loop reads only the links.
+        ```
+        id=$(gh api repos/<owner>/<repo>/issues/<dep> --jq .id)
+        gh api -X POST repos/<owner>/<repo>/issues/<this>/dependencies/blocked_by -F issue_id=$id
+        ```
+     2. Add `status:awaiting-dependency`. Do not put `status:ready-for-execution` back.
+     3. Post one comment listing the open dependencies, and stop with a status report.
+   - **Any open dependency is a PR that closes no issue.** There is nothing to link, and the loop
+     cannot release the issue on its own. Do not add `status:awaiting-dependency` and do not record
+     partial links. Park for input per the autonomy contract: post the blocker comment naming the
+     PR, set `status:needs-execution-input`, and stop.
+
+   The loop re-applies `status:ready-for-execution` when every blocker closes. See "Ending a
+   run: never re-trigger your own loop" in `conventions.md`.
 
 ## Phase 0 — Load state and resolve the branch
 
-Read the plan and the `## Pipeline State` block: `class`, `profile`, `branch`, `pr`,
-`design assets`, `stage`. Load the profile file(s). Materialize a local, UNCOMMITTED working
-copy of the plan for executor tooling (`task-brief` / `review-package`).
+Read the plan and Pipeline State (the artifacts, or the plan comment in comment mode): `class`,
+`profile`, `branch`, `pr`, `design assets`, `stage`. Load the profile file(s). Save a local,
+UNCOMMITTED working copy of the plan for executor tooling (`task-brief` / `review-package`):
+`gh issue artifact download`, or the comment body in comment mode.
 
 Read the gate comment's numbered **sign-off items**, if any, and the human's replies. An item with
 no explicit "yes" is dropped: do not build it. It gets a `Dropped (sign-off not given)` row in the
@@ -152,7 +172,7 @@ made during the tasks.
 This is the **one authoritative whole-diff fan-out**.
 
 - **Standard/Large:** invoke `reviewing-commits` on the feature branch — format, lint and
-  typecheck, then three parallel **profile-aware** reviewers over the branch diff at the
+  typecheck, then four parallel **profile-aware** reviewers over the branch diff at the
   `senior` tier, triage into a findings artifact, then one fresh subagent per file group
   applying it. The **full** test suite runs once at the end of that (the run's one full-suite
   pass; per-task runs were targeted). Fold the fixes in as commits. Re-reviews are
@@ -301,6 +321,11 @@ replies to the blocker comment or re-applies `status:ready-for-execution`, which
 
 **Never merge.** That stays a human decision.
 
+**Never edit the plan.** It is the text the human approved. A deviation goes in the
+`### Decisions` list in `Pipeline State`, not in the plan. In comment mode the plan and Pipeline
+State share one comment: re-read it, change only the `## Pipeline State` block and its
+`### Decisions` list, and write it back. Never write an artifact on a comment-mode issue.
+
 ## Red flags
 
 1. **"The branch doesn't matter, I'll just make it from master."** This deletes the design
@@ -326,3 +351,9 @@ replies to the blocker comment or re-applies `status:ready-for-execution`, which
 9. **"I made the call, so it doesn't need writing down."** An undocumented deviation is worse
    than parking: the human never learns the plan was departed from, and reviews the diff
    believing it matches what they approved.
+10. **"I can't proceed yet, so I'll put `status:ready-for-execution` back and the next dispatch
+    will re-check."** This starts a dispatch loop with no limit: each re-dispatch makes the same
+    check, finds the same state, and costs more than the last. Never apply your own loop's
+    trigger. End the run advanced (`status:ready-for-review`), waiting on dependencies
+    (precondition 3), or parked for input (`status:needs-execution-input`). See "Ending a run"
+    in `conventions.md`.

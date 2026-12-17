@@ -124,7 +124,7 @@ When unsure, pick the heavier class.
 | **Spec** | SKIP the written spec — the premise check is the correctness gate and the plan doubles as the spec | written spec | written spec (decompose if needed) |
 | **Brainstorm** | premise check + confirm approach in one exchange | full brainstorming, unless the issue already carries a design | full brainstorming + decompose, unless the issue already carries a design |
 | **Plan** | lightweight (still house style; tasks may be coarse) | full plan | full plan |
-| **Plan review** | ONE reviewer pass (combined dimensions), unless the premise check flagged risk | three-dimension `reviewing-plans` | three-dimension `reviewing-plans` |
+| **Plan review** | ONE reviewer pass (combined dimensions), unless the premise check flagged risk | four-dimension `reviewing-plans` | four-dimension `reviewing-plans` |
 | **Implementation** | inline (`executing-plans`), no per-task subagent relay | subagent-driven, batch trivial tasks | subagent-driven, one task per subagent |
 | **Commit review** | mechanical gates + one self-review against the profile rubric | the whole-diff fan-out: profile-aware `reviewing-commits` | the whole-diff fan-out |
 
@@ -341,6 +341,33 @@ bot-authored reviews. When there is no bot:
 - **Never** poll for a bot review that will not arrive. In the PR feedback loop, the only
   signals are **CI status** and **human comments**. Push, confirm CI, and exit on a clean round
   rather than waiting out a timeout.
+
+## Ending a run: never re-trigger your own loop
+
+A loop dispatches a skill when an issue carries the loop's trigger label, and removes that label
+when the run starts. **A run never applies its own loop's trigger label**, for any reason. An
+issue that ends a run with the trigger on it is dispatched again at once, in the same state, and
+each dispatch resumes the same session at a higher cost. "The next dispatch re-checks" is the
+reasoning that starts this loop. agent-utils treats a run that re-applies its own trigger as a
+park.
+
+Every run ends in exactly one of these states:
+
+1. **Advanced to the next loop.** Apply the next loop's trigger, only where the skill says to
+   (`build-feature` applies `status:ready-for-review`).
+2. **Waiting on dependencies.** Record each open dependency as a GitHub `blocked_by` link, and
+   apply `status:awaiting-dependency`. The loop re-applies the trigger when every blocker closes.
+3. **Needs human input.** Post the question or blocker as a comment, @-mention the owner, and
+   apply the skill's input label (`status:needs-execution-input` for `build-feature`). For
+   `plan-feature`, the gate comment is this state.
+
+| Skill           | Its trigger (never apply)    | Next loop's trigger        | Input label                    |
+|-----------------|------------------------------|----------------------------|--------------------------------|
+| `plan-feature`  | `status:ready-for-spec`      | none: a human applies `status:ready-for-execution` | the gate comment |
+| `build-feature` | `status:ready-for-execution` | `status:ready-for-review`  | `status:needs-execution-input` |
+
+If no end state fits, use state 3. A park that a human must clear costs one round trip. A
+re-trigger costs a dispatch every tick until something outside the run changes.
 
 ## Owner notifications
 

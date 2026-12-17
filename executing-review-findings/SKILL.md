@@ -24,7 +24,8 @@ that the group's subagent never re-derives anything.
 The findings artifact defined in `$SKILLS_ROOT/feature-pipeline/review-findings.md`. Read that
 file before this one; it is the contract.
 
-**Fetch it by ID, never by search.** Pipeline State (`pipeline-state.md`) carries
+**Fetch it by ID, never by search.** The issue's Pipeline State (`pipeline-state.md`: the
+artifact, or the plan comment on a comment-mode issue) carries
 `findings comment`:
 
 ```bash
